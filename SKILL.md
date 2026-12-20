@@ -18,11 +18,13 @@ Topology checks alone are never sufficient—a valid 2-manifold can still chatte
    uv run scripts/check_mesh.py part.stl --strict
    ```
 
-2. **Multi-view visual inspection (`scripts/render_views.py`)**
+2. **Multi-view & interactive WebGL visual inspection (`scripts/render_views.py`, `scripts/export_webgl_preview.py`)**
    - Render isometric detail + true-relative-scale top planform + front/side elevations before delivery.
-   - Visually inspect for inverted domes, piecewise kinks, scale surprises, and missing font glyphs (stick to ASCII in matplotlib labels).
+   - For mechanical assemblies (lids, clips, stackable parts, mating fits), export a standalone zero-dependency **WebGL HTML preview** (`gl.enable(gl.DEPTH_TEST)` real Z-buffer, flat-shaded `gl.TRIANGLES` + `gl.POLYGON_OFFSET_FILL`, crease-only `gl.LINES`, orbit camera, and mechanism motion slider) that opens in any browser and also embeds cleanly in Wonderful Code GenUI (`show_ui`, `mode: "custom"`). Never use a 2D canvas painter's algorithm for overlapping 3D parts.
+   - Visually inspect for inverted domes, piecewise kinks, scale surprises, clearance collisions, and missing font glyphs (stick to ASCII in matplotlib labels).
    ```bash
    uv run scripts/render_views.py part.3mf --out overview.png
+   uv run scripts/export_webgl_preview.py --part Base=base.stl:#3b82f6 --part Lid=lid.stl:#f59e0b:0,65,0 --slider-label "Slide Lid" --out preview.html
    ```
 
 3. **Headless Bambu Studio CLI slice & G-code audit (`scripts/audit_bambu_slice.py`)**
@@ -79,3 +81,4 @@ Load the relevant reference when working on that problem class:
 - [references/design-and-slicing-rules.md](references/design-and-slicing-rules.md) — Eliminating toolpath jitter (4 mechanisms + Classic wall-width quantization formula), pointwise overhang slope floor, planar Layer-1 landing strips, $C^1/C^\infty$ smooth bounds, PLA durability & `modifier_part`, aero membranes & orthotropic layup, mating socket 2D station checks.
 - [references/3mf-packaging.md](references/3mf-packaging.md) — Bambu `.3mf` internal archive schema, `different_settings_to_system` 3-slot lock, `modifier_part` XML wiring, build-plate transforms, and thumbnail generation.
 - [references/artwork-to-3d.md](references/artwork-to-3d.md) — Alpha silhouette smoothing, distance-transform outer-ink stripping, Zhang-Suen thinning + dot recovery, `earcut` + `manifold` union, stamp X-mirroring, layer-quantized multi-level colour reliefs, and exported-STL overlay proofing.
+- [references/interactive-preview.md](references/interactive-preview.md) — Standalone zero-dependency WebGL HTML viewer pattern (hardware `DEPTH_TEST` Z-buffer, `POLYGON_OFFSET_FILL`, feature-only crease edges, orbit camera, and mechanism sliders).
