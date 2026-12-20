@@ -1,0 +1,81 @@
+---
+name: bambu-3d-print
+description: "Design, package, slice-verify, and audit printable 3D models (.stl / .3mf) for Bambu Lab FDM printers (A1, P1S, X1C, 0.4 mm nozzle, PLA). Use whenever generating parametric meshes, converting 2D artwork/PNGs into cookie cutters, stamps, or multi-level colour reliefs, packaging Bambu Studio .3mf files with custom overrides or modifier_part reinforcement, or auditing sliced G-code for toolpath jitter, overhangs, and CG."
+---
+
+# Bambu 3D Design & Print Verification
+
+Procedural workflow for generating watertight meshes, smooth `G2`/`G3` toolpaths, support-free overhangs, verified `.3mf` packages, and artwork-derived STLs for Bambu Lab FDM printers (`0.4 mm` nozzle, standard PLA).
+
+## Mandatory Verification Pipeline
+
+Topology checks alone are never sufficient—a valid 2-manifold can still chatter the toolhead, drop Layer-1 ribs, curl on overhangs, or lose custom slicer settings on open. Run all four gates before handing off any `.3mf` or `.stl`:
+
+1. **Mesh & ray-cast integrity (`scripts/check_mesh.py`)**
+   - Verify watertightness, consistent winding, zero boundary edges, zero duplicate directed half-edges, valid Euler characteristic $\chi = V - E + F$, positive signed volume, and expected connected components.
+   - Run the vertical ray-cast check to catch unmerged stacked Z-slabs / coplanar internal faces that trick slicers into printing dense internal top/bottom skins.
+   ```bash
+   uv run scripts/check_mesh.py part.stl --strict
+   ```
+
+2. **Multi-view visual inspection (`scripts/render_views.py`)**
+   - Render isometric detail + true-relative-scale top planform + front/side elevations before delivery.
+   - Visually inspect for inverted domes, piecewise kinks, scale surprises, and missing font glyphs (stick to ASCII in matplotlib labels).
+   ```bash
+   uv run scripts/render_views.py part.3mf --out overview.png
+   ```
+
+3. **Headless Bambu Studio CLI slice & G-code audit (`scripts/audit_bambu_slice.py`)**
+   - Slice headlessly and inspect `result.json` + `plate_1.gcode`:
+     - `return_code == 0`
+     - `Overhang wall` time near `0 s` on support-free parts
+     - Low `Gap infill` time (no multi-minute radial buzz inside thin walls)
+     - High `G2`/`G3` arc ratio on both `Outer wall` and `Inner wall` of curved features, and `< 1°` p90 corner angles on `G1`-to-`G1` curves
+     - Effective config block (`; CONFIG_BLOCK_START` … `; CONFIG_BLOCK_END`) confirming custom overrides survived slicing
+     - Optional `--cg` to integrate actual extruded filament `ΔE` per `(X, Y, Z)` segment for CG-critical parts
+   ```bash
+   uv run scripts/audit_bambu_slice.py part.3mf --expect wall_generator=classic --expect layer_height=0.1
+   ```
+
+4. **Independent review on non-trivial functional parts**
+   - Have a fresh reviewer inspect generator equations, pointwise overhang derivatives, mating clearances (full 2D cross-section at every Z-station), and sliced metrics before printing.
+
+## Packaging `.3mf` Files (`scripts/package_3mf.py`)
+
+When packaging STL(s) into a Bambu Studio `.3mf` with custom settings or local reinforcement:
+
+```bash
+uv run scripts/package_3mf.py \
+  --template base_profile.3mf \
+  --part MainBody=body.stl \
+  --modifier MainBody:HubReinforce=hub_mod.stl:wall_loops=5,sparse_infill_density=80%,sparse_infill_pattern=zig-zag \
+  --set layer_height=0.1 \
+  --set wall_generator=classic \
+  --set detect_thin_wall=1 \
+  --author "Your Name" \
+  --out final_part.3mf
+```
+
+Critical `.3mf` rules (full details in [references/3mf-packaging.md](references/3mf-packaging.md)):
+- Every modified key in `Metadata/project_settings.config` **must** also be listed in `"different_settings_to_system": ["process;", "filament;", "printer;"]` (always keep all 3 slots) or Bambu Studio silently reverts it on open.
+- Never combine `sparse_infill_density: "100%"` with `"cubic"` or `"rectilinear"` (`return_code = -18`); use `"zig-zag"`.
+- Normalize build-plate Z transform so `Z_plate = 0.000 mm`, strip stale `Metadata/slice_info.config`, and regenerate fresh thumbnails.
+
+## 2D Artwork to Printable STL (`scripts/artwork_to_stl.py`)
+
+For turning PNG artwork (with alpha) into a cookie cutter + mirrored impression stamp or an unmirrored display relief, then proofing the exported STL directly against the source image:
+
+```bash
+# Build cutter + mirrored stamp
+uv run scripts/artwork_to_stl.py build artwork.png --out-dir out --height-mm 100
+
+# Proof exported stamp STL against source artwork (magenta overlay + distance metrics)
+uv run scripts/artwork_to_stl.py proof artwork.png out/stamp-100mm.stl --out out/overlay.png
+```
+
+## Reference Guides
+
+Load the relevant reference when working on that problem class:
+- [references/design-and-slicing-rules.md](references/design-and-slicing-rules.md) — Eliminating toolpath jitter (4 mechanisms + Classic wall-width quantization formula), pointwise overhang slope floor, planar Layer-1 landing strips, $C^1/C^\infty$ smooth bounds, PLA durability & `modifier_part`, aero membranes & orthotropic layup, mating socket 2D station checks.
+- [references/3mf-packaging.md](references/3mf-packaging.md) — Bambu `.3mf` internal archive schema, `different_settings_to_system` 3-slot lock, `modifier_part` XML wiring, build-plate transforms, and thumbnail generation.
+- [references/artwork-to-3d.md](references/artwork-to-3d.md) — Alpha silhouette smoothing, distance-transform outer-ink stripping, Zhang-Suen thinning + dot recovery, `earcut` + `manifold` union, stamp X-mirroring, layer-quantized multi-level colour reliefs, and exported-STL overlay proofing.
