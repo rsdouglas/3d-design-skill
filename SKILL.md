@@ -1,9 +1,9 @@
 ---
-name: bambu-3d-print
-description: "Design, package, slice-verify, and audit printable 3D models (.stl / .3mf) for Bambu Lab FDM printers (A1, P1S, X1C, 0.4 mm nozzle, PLA). Use whenever generating parametric meshes, converting 2D artwork/PNGs into cookie cutters, stamps, or multi-level colour reliefs, packaging Bambu Studio .3mf files with custom overrides or modifier_part reinforcement, or auditing sliced G-code for toolpath jitter, overhangs, and CG."
+name: 3d-design
+description: "Design, preview, package, slice-verify, and audit 3D-printable models (.stl / .3mf) for FDM printers (tuned for Bambu Lab A1/P1S/X1C, 0.4 mm nozzle, PLA). Use whenever generating parametric meshes, building interactive WebGL mechanical previews, converting 2D artwork/PNGs into cookie cutters, stamps, or multi-level colour reliefs, packaging Bambu Studio .3mf files with custom overrides or modifier_part reinforcement, or auditing sliced G-code for toolpath jitter, overhangs, and CG."
 ---
 
-# Bambu 3D Design & Print Verification
+# 3D Design & Print Verification
 
 Procedural workflow for generating watertight meshes, smooth `G2`/`G3` toolpaths, support-free overhangs, verified `.3mf` packages, and artwork-derived STLs for Bambu Lab FDM printers (`0.4 mm` nozzle, standard PLA).
 

@@ -1,6 +1,6 @@
-# Bambu 3D Design & Print Verification Skill
+# 3D Design & Print Verification Skill
 
-A reusable [Agent Skill](https://agentskills.io) and standalone Python toolkit for designing, packaging, slice-verifying, and auditing 3D-printable parts (`.stl` / `.3mf`) for Bambu Lab FDM printers (`0.4 mm` nozzle, standard PLA).
+A reusable [Agent Skill](https://agentskills.io) and standalone Python toolkit for designing, previewing, packaging, slice-verifying, and auditing 3D-printable parts (`.stl` / `.3mf`) for FDM printers (tuned for Bambu Lab A1/P1S/X1C, `0.4 mm` nozzle, standard PLA).
 
 Works with Claude Code, Wonderful Code, Cursor, Codex, and any agent supporting the Agent Skills specification.
 
@@ -23,13 +23,13 @@ Works with Claude Code, Wonderful Code, Cursor, Codex, and any agent supporting 
 ## Install
 
 ```bash
-npx skills add rsdouglas/bambu-3d-skill --skill bambu-3d-print -g
+npx skills add rsdouglas/3d-design-skill --skill 3d-design -g
 ```
 
 ### Manual install
 
 ```bash
-git clone https://github.com/rsdouglas/bambu-3d-skill.git ~/.agents/skills/bambu-3d-print
+git clone https://github.com/rsdouglas/3d-design-skill.git ~/.agents/skills/3d-design
 ```
 
 ## Requirements
