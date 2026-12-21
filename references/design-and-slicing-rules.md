@@ -63,3 +63,13 @@ Toolhead and bed jitter on curved parts comes from **four distinct mechanisms**�
 - **Orthotropic `0°/90°` 2-layer membranes:** Rotating a `2 × 0.10 mm` (`0.20 mm`) flat wing/membrane `-45°` on the plate while keeping `monotonic` infill at `45°` converts the two raster layers into a **`0°/90°` orthotropic layup** (Layer 1 continuous spanwise tip-to-tip fibers; Layer 2 continuous chordwise LE-to-TE fibers), with the mirror-smooth PEI bed side (`Ra < 1 µm`) serving as the upper laminar suction surface.
 - **Developable folding (*Theorema Egregium*):** Because $K = \kappa_x \kappa_y = 0$ for a flat sheet, a single flat membrane cannot simultaneously fold in dihedral at $y = 0$ and curve into chordwise camber without kinking; relieve the centerline with fore/aft V-notches leaving only a narrow bridge across the main spar.
 - **Extruded-$\Delta E$ CG verification:** On CG-critical parts combining sparse infill (`15%` gyroid) with `100%`-dense ballast `modifier_part` zones, uniform mesh-volume centroids shift CG by `1.5+ mm`. Always integrate actual extruded filament `ΔE` per `(X, Y, Z)` segment from `plate_1.gcode` (`scripts/audit_bambu_slice.py --cg`).
+
+---
+
+## 5. Empirical Bambu A1 PLA Tolerances & Fit-Test Coupons (`0.4 mm` Nozzle, `0.20 mm` Classic)
+
+- **Sliding `45°` dovetail lid clearance:** `0.12 mm` perpendicular clearance yields a smooth, zero-rattle slide (beat `0.15`, `0.18`, and `0.25 mm` in side-by-side coupon tests).
+- **Stacking `45°` dovetail rail clearance:** `0.15 mm` perpendicular clearance gives comfortable engagement and release.
+- **XY compliant PLA cantilever spring:** `1.22 mm` wide (3 longitudinal Classic strands at `0.40 mm` pitch), `1.05 mm` relief slot, rounded root `R = 0.525 mm`, `L = 10.5–11.5 mm`, with `~0.60 mm` net horizontal nub deflection (`< 1%` bending strain) prints cleanly detached and clicks reliably.
+- **Fit-test coupon workflow:** Before committing to full multi-hour prints of sliding/clipping mechanisms, print a `13–15 g` (`~35–42 min`) 4-piece slice coupon spanning candidate clearances, marked with physical V-notch IDs (1 notch vs. 2 notches) so variants stay unambiguous off the bed.
+- **Independent mechanical + G-code audit:** Having a fresh reviewer/model audit the generator code, STLs, and sliced G-code catches fused springs, slope drift, and stop reversals before hitting Print.

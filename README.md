@@ -12,6 +12,7 @@ Works with Claude Code, Wonderful Code, Cursor, Codex, and any agent supporting 
   - [`3mf-packaging.md`](references/3mf-packaging.md) — Bambu `.3mf` archive anatomy, `different_settings_to_system` 3-slot lock, `modifier_part` wiring, 100% infill `zig-zag` requirement, and build-plate transforms.
   - [`artwork-to-3d.md`](references/artwork-to-3d.md) — PNG/alpha artwork to cookie cutters, mirrored stamps, and layer-quantized multi-level colour reliefs, with quantitative exported-STL overlay proofing.
   - [`interactive-preview.md`](references/interactive-preview.md) — Standalone zero-dependency WebGL HTML preview pattern (hardware Z-buffer `DEPTH_TEST`, flat-shaded triangles + `POLYGON_OFFSET_FILL`, crease-only edges, orbit camera, and mechanism sliders).
+  - [`failure-compendium.md`](references/failure-compendium.md) — Compendium of past physical-print iterations and pre-print mechanical/G-code audit catches to avoid repeating.
 - **`scripts/`** — Standalone CLI utilities with PEP 723 inline dependencies (run directly with [`uv run`](https://docs.astral.sh/uv/) or with a Python venv via `requirements.txt`):
   - `check_mesh.py` — Watertightness, Euler $\chi$, signed volume, connected components, and vertical ray-cast internal-face check (`.stl` / `.3mf`).
   - `audit_bambu_slice.py` — Headless Bambu Studio CLI slice + G-code audit (`result.json`, overhang/gap-infill times, `G2`/`G3` arc ratios, `G1` corner-angle percentiles, effective config verification, and extruded-$\Delta E$ CG integration).

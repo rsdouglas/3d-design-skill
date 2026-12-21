@@ -85,3 +85,13 @@ mkdir -p /tmp/bs_check
 - If passing `--export-3mf`, pass only a filename **relative to `--outputdir`**, never an absolute path, or BambuStudio drops a stray `result.json` into `cwd`.
 - Never copy stale `Metadata/slice_info.config` from a template `.3mf`.
 - Always regenerate `Metadata/plate_1.png`, `Metadata/top_1.png`, and `Auxiliaries/.thumbnails/*` from the actual mesh so Bambu Studio and the printer touchscreen display the real part.
+
+### 6. Template `.3mf` Settings Bleed-Through
+
+Reusing a template `.3mf` from a different part class silently inherits its overrides (e.g., a rotational propeller template brings `concentric` top/bottom/internal solid patterns and `auto_brim` into a prismatic box). When packaging prismatic parts from a shared template, explicitly pass:
+- `--set top_surface_pattern=monotonicline`
+- `--set bottom_surface_pattern=monotonic`
+- `--set internal_solid_infill_pattern=monotonic`
+- `--set brim_type=no_brim`
+
+and assert them in `audit_bambu_slice.py --expect ...`.

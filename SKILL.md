@@ -39,8 +39,10 @@ Topology checks alone are never sufficient—a valid 2-manifold can still chatte
    uv run scripts/audit_bambu_slice.py part.3mf --expect wall_generator=classic --expect layer_height=0.1
    ```
 
-4. **Independent review on non-trivial functional parts**
-   - Have a fresh reviewer inspect generator equations, pointwise overhang derivatives, mating clearances (full 2D cross-section at every Z-station), and sliced metrics before printing.
+4. **Independent review & failure-compendium check on non-trivial functional parts**
+   - Check [references/failure-compendium.md](references/failure-compendium.md) for recurring mechanical/slicing traps (fused cantilever springs, bevel overshoot drift, layer-height Z-datum quantization, detent deadband, CW `manifold3d` polygon drops, template `.3mf` bleed-through).
+   - For sliding/clipping mechanisms, validate tolerances with a quick `13–15 g` fit-test coupon (with physical V-notch IDs) before printing full parts.
+   - Have a fresh reviewer inspect generator equations, pointwise overhang derivatives, mating clearances (full 2D cross-section at every Z-station), and sliced G-code metrics before printing.
 
 ## Packaging `.3mf` Files (`scripts/package_3mf.py`)
 
@@ -82,3 +84,4 @@ Load the relevant reference when working on that problem class:
 - [references/3mf-packaging.md](references/3mf-packaging.md) — Bambu `.3mf` internal archive schema, `different_settings_to_system` 3-slot lock, `modifier_part` XML wiring, build-plate transforms, and thumbnail generation.
 - [references/artwork-to-3d.md](references/artwork-to-3d.md) — Alpha silhouette smoothing, distance-transform outer-ink stripping, Zhang-Suen thinning + dot recovery, `earcut` + `manifold` union, stamp X-mirroring, layer-quantized multi-level colour reliefs, and exported-STL overlay proofing.
 - [references/interactive-preview.md](references/interactive-preview.md) — Standalone zero-dependency WebGL HTML viewer pattern (hardware `DEPTH_TEST` Z-buffer, `POLYGON_OFFSET_FILL`, feature-only crease edges, orbit camera, and mechanism sliders).
+- [references/failure-compendium.md](references/failure-compendium.md) — Compendium of past mistakes & physical-print iterations (pre-print mechanical/G-code audit catches and post-print discoveries) to avoid repeating.

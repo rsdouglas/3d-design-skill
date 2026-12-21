@@ -17,6 +17,9 @@ Before slicing or printing mechanical assemblies (sliding lids, clips, stackable
    - Mechanism / explode slider with Play/Pause animation to inspect sliding lids, stacking engagement, and mating clearances along arbitrary `(dx, dy, dz)` travel vectors.
    - Per-part visibility toggles for multi-part assemblies.
 
+4. **Coplanar reference geometry Z-fighting offset:**
+   - When adding translucent dummy/reference geometry (such as a card deck or battery sitting inside an enclosure), offset its faces by `+0.2 mm` from coplanar inner floors/walls so WebGL does not produce Z-fighting triangulation streaks.
+
 ## Generating a Viewer (`scripts/export_webgl_preview.py`)
 
 ```bash
