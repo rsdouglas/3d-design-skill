@@ -137,6 +137,9 @@ HTML_TEMPLATE = """<!doctype html>
     border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer;
   }
   button:hover { background: rgba(255,255,255,0.15); }
+  .seg { display: flex; gap: 4px; margin-top: 4px; }
+  .seg button { flex: 1; padding: 4px 4px; font-size: 11px; }
+  .seg button[aria-pressed="true"] { background: rgba(59,130,246,0.35); border-color: #60a5fa; color: #fff; }
   .parts { border-top: 1px solid rgba(255,255,255,0.1); margin-top: 8px; padding-top: 6px; max-height: 180px; overflow: auto; }
   .help { position: fixed; bottom: 10px; left: 12px; font-size: 11px; color: #8c96a6; pointer-events: none; }
 </style>
@@ -156,13 +159,20 @@ HTML_TEMPLATE = """<!doctype html>
       <button id="playBtn" type="button">Play</button>
     </div>
   </div>
-  <div class="row">
-    <label><input id="edgesToggle" type="checkbox" checked> Feature edges</label>
+  <div class="row" style="justify-content:space-between">
+    <span>Edges <span style="color:#8c96a6">(E)</span></span>
     <button id="resetBtn" type="button">Reset</button>
+  </div>
+  <div class="seg" id="edgeModes" role="group" aria-label="Edge view mode">
+    <button id="btnCad" data-edge="cad" aria-pressed="false" style="display:none" title="All B-Rep CAD edges">CAD</button>
+    <button data-edge="creases" aria-pressed="true" title="Sharp feature creases only">Creases</button>
+    <button data-edge="xray" aria-pressed="false" title="Visible + hidden internal edges">X-Ray</button>
+    <button data-edge="mesh" aria-pressed="false" title="All STL triangle edges">Mesh</button>
+    <button data-edge="off" aria-pressed="false" title="Shaded only">Off</button>
   </div>
   <div class="parts" id="partsBox" style="display:none"></div>
 </div>
-<div class="help">Drag: orbit · Shift-drag / right-drag: pan · Scroll: zoom · Double-click: reset</div>
+<div class="help">Drag: orbit · Shift-drag / right-drag: pan · Scroll: zoom · E: cycle edges · Double-click: reset</div>
 <script>
 const SCENE = __SCENE_JSON__;
 
@@ -244,10 +254,24 @@ const parts = SCENE.parts.map(p => {
   const pos = b64ToF32(p.pos_b64);
   const norm = b64ToF32(p.norm_b64);
   const edges = b64ToF32(p.edges_b64);
+  const cadEdges = p.cad_edges_b64 ? b64ToF32(p.cad_edges_b64) : new Float32Array(0);
+  const nTris = pos.length / 9;
+  const wire = new Float32Array(nTris * 18);
+  for (let i = 0; i < nTris; i++) {
+    const b = i * 9, w = i * 18;
+    wire[w]    = pos[b];   wire[w+1]  = pos[b+1]; wire[w+2]  = pos[b+2];
+    wire[w+3]  = pos[b+3]; wire[w+4]  = pos[b+4]; wire[w+5]  = pos[b+5];
+    wire[w+6]  = pos[b+3]; wire[w+7]  = pos[b+4]; wire[w+8]  = pos[b+5];
+    wire[w+9]  = pos[b+6]; wire[w+10] = pos[b+7]; wire[w+11] = pos[b+8];
+    wire[w+12] = pos[b+6]; wire[w+13] = pos[b+7]; wire[w+14] = pos[b+8];
+    wire[w+15] = pos[b];   wire[w+16] = pos[b+1]; wire[w+17] = pos[b+2];
+  }
   return {
     name: p.name, color: p.color, hex: p.hex, motion: p.motion, visible: true,
     posBuf: makeBuf(pos), normBuf: makeBuf(norm), triVerts: pos.length / 3,
     edgeBuf: makeBuf(edges), edgeVerts: edges.length / 3,
+    cadBuf: cadEdges.length ? makeBuf(cadEdges) : null, cadVerts: cadEdges.length / 3,
+    wireBuf: makeBuf(wire), wireVerts: wire.length / 3,
   };
 });
 
@@ -276,8 +300,25 @@ if (hasMotion) {
   });
 }
 
-let showEdges = true;
-document.getElementById('edgesToggle').addEventListener('change', e => { showEdges = e.target.checked; });
+const hasCadEdges = parts.some(p => p.cadVerts > 0);
+const edgeOrder = hasCadEdges ? ['cad', 'xray', 'creases', 'mesh', 'off'] : ['creases', 'xray', 'mesh', 'off'];
+if (hasCadEdges) document.getElementById('btnCad').style.display = '';
+let edgeMode = hasCadEdges ? 'cad' : 'creases';
+function setEdgeMode(m) {
+  edgeMode = m;
+  document.querySelectorAll('#edgeModes button').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.edge === m ? 'true' : 'false');
+  });
+}
+setEdgeMode(edgeMode);
+document.querySelectorAll('#edgeModes button').forEach(b => {
+  b.addEventListener('click', () => setEdgeMode(b.dataset.edge));
+});
+window.addEventListener('keydown', e => {
+  if (e.key === 'e' || e.key === 'E') {
+    setEdgeMode(edgeOrder[(edgeOrder.indexOf(edgeMode) + 1) % edgeOrder.length]);
+  }
+});
 
 if (parts.length > 1) {
   const box = document.getElementById('partsBox');
@@ -408,6 +449,11 @@ function frame(now) {
   const mvp = mat4Mul(proj, view);
 
   // Pass 1: flat-shaded solid triangles with hardware depth test & polygon offset
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  gl.depthFunc(gl.LESS);
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(1.0, 1.0);
   gl.useProgram(progSolid);
   gl.uniformMatrix4fv(gl.getUniformLocation(progSolid, 'uMVP'), false, mvp);
   const locPos = gl.getAttribLocation(progSolid, 'aPos');
@@ -427,22 +473,53 @@ function frame(now) {
     gl.vertexAttribPointer(locNorm, 3, gl.FLOAT, false, 0, 0);
     gl.drawArrays(gl.TRIANGLES, 0, p.triVerts);
   }
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.disableVertexAttribArray(locNorm);
 
-  // Pass 2: feature-only crease/boundary edges (no diagonal triangle seams)
-  if (showEdges) {
+  // Pass 2: edges against complete multi-part Z-buffer (supports Creases, X-Ray, Mesh, CAD, Off)
+  if (edgeMode !== 'off') {
     gl.useProgram(progLine);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
     gl.uniformMatrix4fv(gl.getUniformLocation(progLine, 'uMVP'), false, mvp);
-    gl.uniform4f(gl.getUniformLocation(progLine, 'uColor'), 0.05, 0.06, 0.08, 0.85);
     const lPos = gl.getAttribLocation(progLine, 'aPos');
     const lOff = gl.getUniformLocation(progLine, 'uOffset');
+    const lCol = gl.getUniformLocation(progLine, 'uColor');
     for (const p of parts) {
-      if (!p.visible || p.edgeVerts === 0) continue;
+      if (!p.visible || p.triVerts === 0) continue;
       gl.uniform3f(lOff, p.motion[0] * motionT, p.motion[1] * motionT, p.motion[2] * motionT);
-      gl.bindBuffer(gl.ARRAY_BUFFER, p.edgeBuf);
-      gl.enableVertexAttribArray(lPos);
-      gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, 0, 0);
-      gl.drawArrays(gl.LINES, 0, p.edgeVerts);
+      if (edgeMode === 'mesh') {
+        gl.depthFunc(gl.LEQUAL);
+        gl.uniform4f(lCol, 0.04, 0.07, 0.14, 0.42);
+        gl.bindBuffer(gl.ARRAY_BUFFER, p.wireBuf);
+        gl.enableVertexAttribArray(lPos);
+        gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.LINES, 0, p.wireVerts);
+      } else {
+        const useCad = (edgeMode === 'cad' || edgeMode === 'xray') && p.cadVerts > 0;
+        const buf = useCad ? p.cadBuf : p.edgeBuf;
+        const count = useCad ? p.cadVerts : p.edgeVerts;
+        if (count === 0) continue;
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(lPos);
+        gl.vertexAttribPointer(lPos, 3, gl.FLOAT, false, 0, 0);
+        gl.depthFunc(gl.LEQUAL);
+        gl.uniform4f(lCol, 0.04, 0.07, 0.14, 0.84);
+        gl.drawArrays(gl.LINES, 0, count);
+        if (edgeMode === 'xray') {
+          gl.depthFunc(gl.GREATER);
+          const cr = Math.min(1.0, p.color[0] * 0.65 + 0.35);
+          const cg = Math.min(1.0, p.color[1] * 0.65 + 0.35);
+          const cb = Math.min(1.0, p.color[2] * 0.65 + 0.35);
+          gl.uniform4f(lCol, cr, cg, cb, 0.32);
+          gl.drawArrays(gl.LINES, 0, count);
+        }
+      }
     }
+    gl.depthMask(true);
+    gl.depthFunc(gl.LESS);
+    gl.disable(gl.BLEND);
   }
 
   requestAnimationFrame(frame);

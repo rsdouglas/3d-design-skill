@@ -12,8 +12,14 @@ Before slicing or printing mechanical assemblies (sliding lids, clips, stackable
    - Render solid faces as flat-shaded `gl.TRIANGLES` with `gl.enable(gl.POLYGON_OFFSET_FILL)` and `gl.polygonOffset(1.0, 1.0)`.
    - Extract **feature-only edges** (`gl.LINES`) where the dihedral angle between adjacent faces exceeds `~25°` (plus any boundary edges). This gives crisp CAD silhouettes without cluttering flat faces with diagonal triangle seams.
 
-3. **Interactive inspection controls:**
+3. **Interactive inspection controls & edge view modes (`E` to cycle):**
    - Orbit drag (left-drag), pan (shift-drag / right-drag), zoom (wheel), double-click to reset camera.
+   - **Edge modes** rendered in Pass 2 against the completed multi-part Pass-1 Z-buffer (`gl.depthMask(false)` + `gl.BLEND`):
+     - **`Creases`:** Sharp `> 26°` dihedral & boundary edges (`gl.depthFunc(gl.LEQUAL)`).
+     - **`X-Ray`:** Visible edges (`gl.LEQUAL`) **plus** occluded internal edges (`gl.GREATER`, tinted with each part's lightened color at `alpha = 0.32`) so hidden dovetails, mortises, and internal ribs are inspectable through solid walls.
+     - **`Mesh`:** All STL triangle edges (built client-side from the triangle buffer—zero HTML size overhead) to inspect tessellation density.
+     - **`CAD`** *(optional, when B-Rep edges are provided via `cad_edges_b64`)*: All exact OpenCascade B-Rep edges including fillet tangent seams.
+     - **`Off`:** Clean shaded solids only.
    - Mechanism / explode slider with Play/Pause animation to inspect sliding lids, stacking engagement, and mating clearances along arbitrary `(dx, dy, dz)` travel vectors.
    - Per-part visibility toggles for multi-part assemblies.
 
