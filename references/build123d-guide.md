@@ -27,8 +27,8 @@ assert part.volume > V_MIN_MM3, f"suspicious volume {part.volume:.3f} mm3 (possi
 bb = part.bounding_box()
 assert abs(bb.min.Z) < 1e-4, f"part not flush on Z=0: min.Z={bb.min.Z:.4f}"
 
-# 2. Exact zero-interference across all seated assembly pairs
-for (name_a, a), (name_b, b) in seated_pairs:
+# 2. Exact zero-interference across all seated pairs AND insertion-stroke poses
+for (name_a, a), (name_b, b) in seated_and_stroke_pairs:
     overlap = (a & b).volume
     assert overlap < 1e-6, f"collision {name_a} x {name_b}: {overlap:.4f} mm3"
 

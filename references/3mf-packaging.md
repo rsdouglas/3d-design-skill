@@ -59,10 +59,11 @@ Embed a closed watertight mesh inside the same `<object>` in `3D/Objects/object_
     <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>
     <metadata key="sparse_infill_density" value="100%"/>
     <metadata key="sparse_infill_pattern" value="zig-zag"/>
-    <metadata key="wall_loops" value="4"/>
   </part>
 </object>
 ```
+
+**Inset-core rule (preventing exterior wall steps):** Never let a `modifier_part` with a different `wall_loops` count cross the outer surface. In Bambu Studio, a modifier box touching or poking through the outer skin splits the outer perimeter into two butt-joined loops at the modifier boundary—creating a visible `~0.15 mm` vertical step and a weak internal butt-weld. Model density/ballast modifiers as an **inset internal core** (`>= 2 × wall_width`, e.g. `>= 0.88 mm` inside the outer shell, `0.0 mm³` external protrusion) and omit exterior `wall_loops` overrides.
 
 ### 4. Build Plate Transform (`Z_plate = 0.000 mm`)
 
