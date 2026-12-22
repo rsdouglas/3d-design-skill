@@ -5,7 +5,17 @@ description: "Design, preview, package, slice-verify, and audit 3D-printable mod
 
 # 3D Design & Print Verification
 
-Procedural workflow for generating watertight meshes, smooth `G2`/`G3` toolpaths, support-free overhangs, verified `.3mf` packages, and artwork-derived STLs for Bambu Lab FDM printers (`0.4 mm` nozzle, standard PLA).
+Procedural workflow for generating watertight meshes, smooth `G2`/`G3` toolpaths, support-free overhangs, verified `.3mf` packages, interactive WebGL previews, and artwork-derived STLs for Bambu Lab FDM printers (`0.4 mm` nozzle, standard PLA).
+
+## Choosing a CAD Kernel
+
+Pick the geometry kernel that fits the part (details and OCCT traps in [references/build123d-guide.md](references/build123d-guide.md)):
+
+- **`build123d` (OCCT B-Rep) — default for mechanical/prismatic assemblies:** brackets, enclosures, saddles, dovetails, ribs, fillets, `RigidJoint` clearances, exact `(a & b).volume == 0` collision assertions, and native `.step` output. Always pair with explicit volume/solid/Z/cross-section assertions—never trust `.is_valid` alone.
+- **`numpy` + `manifold3d`:** twisted aero surfaces (propellers, helicoids needing sub-micron sagitta + iso-Z quad diagonals), non-linear mesh deformation (elastica-bent wings), and massive repetitive 3D boolean patterns (150+ honeycomb cutouts).
+- **`Shapely` + `earcut` + `manifold3d`:** 2D PNG/artwork → cookie cutters, mirrored stamps, and layer-quantized multi-level colour reliefs.
+
+See [examples/](examples/README.md) for side-by-side reference builds (`examples/glider-build123d/` for `build123d` and `examples/stackable-card-box/` for `manifold3d`).
 
 ## Mandatory Verification Pipeline
 
@@ -80,7 +90,8 @@ uv run scripts/artwork_to_stl.py proof artwork.png out/stamp-100mm.stl --out out
 ## Reference Guides
 
 Load the relevant reference when working on that problem class:
-- [references/design-and-slicing-rules.md](references/design-and-slicing-rules.md) — Eliminating toolpath jitter (4 mechanisms + Classic wall-width quantization formula), pointwise overhang slope floor, planar Layer-1 landing strips, $C^1/C^\infty$ smooth bounds, PLA durability & `modifier_part`, aero membranes & orthotropic layup, mating socket 2D station checks.
+- [references/build123d-guide.md](references/build123d-guide.md) — Kernel decision matrix (`build123d` vs. `manifold3d`/`numpy` vs. `Shapely`), mandatory B-Rep invariant assertions, and 8 concrete OCCT/`build123d` traps.
+- [references/design-and-slicing-rules.md](references/design-and-slicing-rules.md) — Eliminating toolpath jitter (4 mechanisms + Classic wall-width quantization formula), pointwise overhang slope floor, planar Layer-1 landing strips, $C^1/C^\infty$ smooth bounds, PLA durability & `modifier_part`, aero membranes & orthotropic layup, empirical A1 PLA tolerances & fit-test coupons.
 - [references/3mf-packaging.md](references/3mf-packaging.md) — Bambu `.3mf` internal archive schema, `different_settings_to_system` 3-slot lock, `modifier_part` XML wiring, build-plate transforms, and thumbnail generation.
 - [references/artwork-to-3d.md](references/artwork-to-3d.md) — Alpha silhouette smoothing, distance-transform outer-ink stripping, Zhang-Suen thinning + dot recovery, `earcut` + `manifold` union, stamp X-mirroring, layer-quantized multi-level colour reliefs, and exported-STL overlay proofing.
 - [references/interactive-preview.md](references/interactive-preview.md) — Standalone zero-dependency WebGL HTML viewer pattern (hardware `DEPTH_TEST` Z-buffer, `POLYGON_OFFSET_FILL`, feature-only crease edges, orbit camera, and mechanism sliders).
