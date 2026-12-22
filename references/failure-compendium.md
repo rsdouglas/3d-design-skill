@@ -65,3 +65,19 @@ Concrete mistakes caught either **after physical printing** or **during pre-prin
 14. **Template `.3mf` settings bleed-through**
     - **Failure:** Reusing a rotational/propeller `.3mf` template for a prismatic box silently inherited `concentric` top/bottom/internal solid patterns and `auto_brim`.
     - **Fix:** Explicitly set `top_surface_pattern=monotonicline`, `bottom_surface_pattern=monotonic`, `internal_solid_infill_pattern=monotonic`, and `brim_type=no_brim` on prismatic parts, and verify `Metadata/project_settings.config` + sliced `CONFIG_BLOCK`.
+
+15. **Rasterizing narrow angled features onto an axis-aligned heightfield**
+    - **Failure:** Sampling `0.82 mm`-wide `±45°` diagonal ribs onto a `~0.55 × 0.45 mm` `(span, chord)` heightfield produced jagged sawtooth ribs that passed every mesh and slicer check until spotted visually.
+    - **Fix:** Build steep/angled ribs, bosses, and tenons as exact vector primitives (3D frustums/extrusions or B-Rep `SlotOverall`), never raster heightfields.
+
+16. **Sub-nozzle snap undercuts (`55 µm`) vs. slide-and-lock dual-bridge pockets**
+    - **Failure:** A `0.055 mm` (`55 µm`) vertical snap-clevis lip is buried inside `0.4 mm` nozzle corner-rounding noise.
+    - **Fix:** Replace tiny vertical snap lips with **slide-and-lock dual-bridge pockets**: over-travel into a deep front pocket, swing flat, slide back under a solid 4-layer bridged rear roof (`~0.90 mm` positive mechanical capture, `16×` larger), and drop a notch over a spar/pin to lock X.
+
+17. **Proud snap bumps vs. `45°` recessed snap-grooves**
+    - **Failure:** Proud cheek bumps force overlapping seated CAD geometry (breaking exact `(a & b).volume == 0` assertions) and keep PLA under constant resting creep.
+    - **Fix:** Let clamp hooks flex briefly over outer cheeks during push-on, then drop into `45°` support-free recessed grooves with `0.08 mm` seated clearance (`0.000000 mm³` interference, zero resting stress).
+
+18. **Relying on whole-part renders without zoomed macro crease-edge panels**
+    - **Failure:** Jagged heightfield ribs, a nose-tip beak, and a `Spline` V-notch hourglass pinch all passed `check_mesh.py --strict`, `audit_bambu_slice.py`, and full-part 4-view renders.
+    - **Fix:** Always inspect zoomed `~26°` crease-edge macro renders of every rib, notch, fillet, and mating joint before presenting or printing.

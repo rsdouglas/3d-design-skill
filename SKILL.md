@@ -28,8 +28,8 @@ Topology checks alone are never sufficient—a valid 2-manifold can still chatte
    uv run scripts/check_mesh.py part.stl --strict
    ```
 
-2. **Multi-view & interactive WebGL visual inspection (`scripts/render_views.py`, `scripts/export_webgl_preview.py`)**
-   - Render isometric detail + true-relative-scale top planform + front/side elevations before delivery.
+2. **Multi-view, macro crease-edge & interactive WebGL visual inspection (`scripts/render_views.py`, `scripts/export_webgl_preview.py`)**
+   - Render isometric detail + true-relative-scale top planform + front/side elevations **plus zoomed `~26°` crease-edge macro panels** of every rib, notch, fillet, and mating joint (whole-part renders hide local defects like heightfield sawtooths, nose beaks, and spline pinches).
    - For mechanical assemblies (lids, clips, stackable parts, mating fits), export a standalone zero-dependency **WebGL HTML preview** (`gl.enable(gl.DEPTH_TEST)` real Z-buffer, flat-shaded `gl.TRIANGLES` + `gl.POLYGON_OFFSET_FILL`, crease-only `gl.LINES`, orbit camera, and mechanism motion slider) that opens in any browser and also embeds cleanly in Wonderful Code GenUI (`show_ui`, `mode: "custom"`). Never use a 2D canvas painter's algorithm for overlapping 3D parts.
    - Visually inspect for inverted domes, piecewise kinks, scale surprises, clearance collisions, and missing font glyphs (stick to ASCII in matplotlib labels).
    ```bash
@@ -90,7 +90,7 @@ uv run scripts/artwork_to_stl.py proof artwork.png out/stamp-100mm.stl --out out
 ## Reference Guides
 
 Load the relevant reference when working on that problem class:
-- [references/build123d-guide.md](references/build123d-guide.md) — Kernel decision matrix (`build123d` vs. `manifold3d`/`numpy` vs. `Shapely`), mandatory B-Rep invariant assertions, and 8 concrete OCCT/`build123d` traps.
+- [references/build123d-guide.md](references/build123d-guide.md) — Kernel decision matrix (`build123d` vs. `manifold3d`/`numpy` vs. `Shapely`), mandatory B-Rep invariant assertions, and 10 concrete OCCT/`build123d` traps.
 - [references/design-and-slicing-rules.md](references/design-and-slicing-rules.md) — Eliminating toolpath jitter (4 mechanisms + Classic wall-width quantization formula), pointwise overhang slope floor, planar Layer-1 landing strips, $C^1/C^\infty$ smooth bounds, PLA durability & `modifier_part`, aero membranes & orthotropic layup, empirical A1 PLA tolerances & fit-test coupons.
 - [references/3mf-packaging.md](references/3mf-packaging.md) — Bambu `.3mf` internal archive schema, `different_settings_to_system` 3-slot lock, `modifier_part` XML wiring, build-plate transforms, and thumbnail generation.
 - [references/artwork-to-3d.md](references/artwork-to-3d.md) — Alpha silhouette smoothing, distance-transform outer-ink stripping, Zhang-Suen thinning + dot recovery, `earcut` + `manifold` union, stamp X-mirroring, layer-quantized multi-level colour reliefs, and exported-STL overlay proofing.

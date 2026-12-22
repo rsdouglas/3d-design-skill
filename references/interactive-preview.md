@@ -20,6 +20,9 @@ Before slicing or printing mechanical assemblies (sliding lids, clips, stackable
 4. **Coplanar reference geometry Z-fighting offset:**
    - When adding translucent dummy/reference geometry (such as a card deck or battery sitting inside an enclosure), offset its faces by `+0.2 mm` from coplanar inner floors/walls so WebGL does not produce Z-fighting triangulation streaks.
 
+5. **Deform the *actual* flat-printed mesh for flex-assembled previews (never show a simplified B-Rep twin):**
+   - When a part prints flat and flexes into its assembled pose (e.g., a flat-printed ribbed wing bent into camber + dihedral), deform the vertices of the actual flat-printed mesh in the `Assembled` view rather than displaying a simplified B-Rep stand-in—otherwise the `Plate` and `Assembled` tabs silently disagree on ribs, bosses, and pockets.
+
 ## Generating a Viewer (`scripts/export_webgl_preview.py`)
 
 ```bash

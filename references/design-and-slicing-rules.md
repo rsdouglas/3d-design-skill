@@ -11,6 +11,7 @@ Toolhead and bed jitter on curved parts comes from **four distinct mechanisms**�
 1. **Circular chord sagitta vs. `G2`/`G3` arc-fitting tolerance (`resolution = 0.012 mm`):**
    - If a circle's mesh sagitta $s = R(1 - \cos(\Delta\theta / 2))$ exceeds ~`0.012 mm`, Bambu Studio will not fit a `G2`/`G3` arc—it emits flat `G1` polygon facets with corner-jerk decelerations (`~30 Hz` mechanical judder at `200–300 mm/s`).
    - **Rule:** Size circumferential steps so $s \le 0.001\text{ mm}$ (`>= 10x` tighter than `resolution`; e.g., chord $\le 0.80\text{ mm}$ at $R = 109\text{ mm}$).
+   - **Audit nuance:** On mixed straight-and-curved parts, replacing segmented/heightfield walls with exact straight analytic edges reduces total `G1` moves and can lower *global* `G2`/`G3` % even when the toolpath is smoother—always audit `G2`/`G3` % on curved features alongside total `G1` count rather than as a blind global ratio.
 
 2. **Arachne variable-width micro-segmentation on thin rings:**
    - When a thin cylindrical wall isn't an exact multiple of nominal bead widths, `wall_generator: "arachne"` varies `LINE_WIDTH` by sub-micron amounts (`0.5636 -> 0.5640 -> 0.5635 mm`) across polygon vertices. Every width change breaks `G2`/`G3` arc fitting, splitting a single smooth inner wall into `300+` tiny `1.5 mm` moves per layer with jumping `I, J` centers.

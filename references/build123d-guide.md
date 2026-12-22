@@ -41,7 +41,7 @@ Pair these assertions with **zoomed `~26°` crease-edge macro renders** of every
 
 ---
 
-## 3. Eight Concrete `build123d` / OpenCascade Traps
+## 3. Ten Concrete `build123d` / OpenCascade Traps
 
 1. **Unconstrained `loft(..., ruled=False)` plunging below `Z = 0`:**
    - Multi-station spline lofts can overshoot smoothly below the `Z = 0` print bed near upturned noses or boat-tails.
@@ -75,3 +75,10 @@ Pair these assertions with **zoomed `~26°` crease-edge macro renders** of every
    - `FilletPolyline` vs. `RectangleRounded`
    - `tangent_scalars=` (not `scale=`, which raises `TypeError`)
    - `attach()` (not `connect_to()`, which emits `DeprecationWarning`)
+
+9. **Never `extrude(..., taper=...)` a concave 2D union with acute V-corners:**
+   - Drafting a 2D boolean union where angled ribs meet a spar at an acute corner pinches the concave V-corner inside-out into non-manifold boundary cracks.
+   - **Clean pattern:** Extrude each **convex** strut individually slightly over-tall with draft, union in 3D, and intersect (`&`) once against a single planar/tapered roof solid. Every truss node is `100%` flush and watertight, with zero discrete strut-height steps (`~25 µm`).
+
+10. **Custom `bd.Plane(x_dir=..., z_dir=...)` right-hand-rule handedness:**
+    - Local axes follow $\hat{y} = \hat{z} \times \hat{x}$, so `bd.Plane(x_dir=(1, 0, 0), z_dir=(0, +1, 0))` points local `+Y` along **`-Z`** (upside-down sketch). Always verify local `+Y` direction before sketching on custom planes.
