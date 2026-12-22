@@ -71,17 +71,17 @@ Toolhead and bed jitter on curved parts comes from **four distinct mechanisms**�
 
 **Stop using generic `0.30–0.50 mm` RepRap/Ender-3 clearances.** A calibrated Bambu Lab A1 with Classic walls holds much tighter XY/Z accuracy—`0.40 mm` total clearance (`0.20 mm`/side) produces noticeably sloppy, rattling joints on this printer.
 
-### Validated Clearance Table (A1, `0.4 mm` Nozzle, Standard PLA)
+### Print-Confirmed Clearance Table (A1, `0.4 mm` Nozzle, Standard PLA)
 
-| Joint Type | Target Clearance | What It Feels Like / Evidence |
+*Only clearances physically printed and verified in hand are listed here—never add unprinted CAD guesses to this table.*
+
+| Joint Type | Print-Confirmed Clearance | Observed Feel |
 | :--- | :--- | :--- |
-| **Press / snug mortise-and-tenon (glue-keyed)** | **`0.08 mm` total** (`0.04 mm`/side) | Firm drop-in alignment for CA glue (e.g. `0.80 mm` fin tenon in `0.88 mm` mortise). |
-| **Self-centering straddle ribs / glue alignment cheeks** | **`0.08 mm` per side** (`0.16 mm` total) | Zero-play lateral + yaw centering over a saddle cheek without forcing. |
-| **Precision sliding `45°` dovetail (lid)** | **`0.12 mm` perpendicular** | Smooth, zero-rattle slide (beat `0.15`, `0.18`, and `0.25 mm` in side-by-side coupon tests). |
-| **Comfortable stacking `45°` dovetail** | **`0.15 mm` perpendicular** | Easy repeated engagement and release on stacked boxes. |
-| **Dry-friction slide-in pocket (XY width & X stop)** | **`0.20 mm` total** (`0.10 mm`/side in Y, `0.20 mm` X) | Snug dry-fit slide (`0.40 mm` Y / `0.60 mm` X felt noticeably sloppy in every direction). |
-| **Vertical (Z) clearance under a *bridged* roof** | **`0.20 mm` total** | Clears `~0.10–0.15 mm` of bridge strand sag cleanly (`0.44 mm` felt sloppy). |
-| **Sloppy / avoid for precision mates** | **`>= 0.35–0.40 mm` total** | Noticeable rattle and deadband; only use for intentional loose pass-throughs. |
+| **Precision sliding `45°` dovetail (lid)** | **`0.12 mm` perpendicular** | Smooth, zero-rattle slide (best in side-by-side coupon tests). |
+| **Repeated-use stacking `45°` dovetail** | **`0.15 mm` perpendicular** | Comfortable engagement and release on stacked boxes. |
+| **Slightly loose `45°` dovetail** | **`0.18 mm` perpendicular** | Slides freely, still has slight perceptible rattle. |
+| **Loose / rattly `45°` dovetail** | **`0.22–0.25 mm` perpendicular** | Noticeably loose/rattly; tighter than generic RepRap advice and *still* too loose for precision fits. |
+| **Sloppy / avoid for precision mates** | **`0.40–0.60 mm` total** (`0.20 mm`/side Y, `0.44 mm` Z, `0.60 mm` X) | Confirmed too much play in every direction on printed slide-in pockets. |
 
 ### Compliant Detents & Fit-Test Workflow
 

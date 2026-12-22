@@ -32,7 +32,7 @@ Concrete mistakes caught either **after physical printing** or **during pre-prin
 
 7. **Tiny PLA snap-clips (`~0.15 g`) peeling under dynamic throw/impact loads**
    - **Failure:** Brisk hand-launch acceleration (`~10 g` + release whip) tore tiny `0.15 g` PLA flex-clips apart.
-   - **Fix:** For permanent assemblies seeing shock loads, design explicitly for CA glue with positive **3-axis self-aligning keys** (transverse trench locking `X` + twin underside straddle ribs hugging saddle cheeks at `±0.08 mm` locking `Y` and yaw), keeping a clamp only where an angle (e.g. dihedral) must be jigged while glue sets.
+   - **Fix:** For permanent assemblies seeing shock loads, design explicitly for CA glue with positive **3-axis self-aligning keys** (transverse trench locking `X` + twin underside straddle ribs locking `Y` and yaw), keeping a clamp only where an angle (e.g. dihedral) must be jigged while glue sets.
 
 ---
 
