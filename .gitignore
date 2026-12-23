@@ -3,3 +3,18 @@ __pycache__/
 .DS_Store
 .venv/
 *.egg-info/
+
+# Generated 3D CAD, slicer, and large preview artifacts
+*.stl
+*.STL
+*.3mf
+*.3MF
+*.step
+*.STEP
+*.stp
+*.STP
+*.gcode
+*_preview.html
+out/
+parts_stl/
+bs_check/
