@@ -22,9 +22,9 @@ Concrete mistakes caught either **after physical printing** or **during pre-prin
    - **Failure:** Designing to nominal Bridge card specs (`56 × 87 × 34 mm`) would have pinched a real Monopoly Deal deck + folded paper rules (`57 × 88 × 35 mm`) on a `57.2 mm` opening.
    - **Fix:** Always measure the actual physical object including manuals, sleeves, or rubber bands before printing full parts.
 
-5. **Exterior-crossing `modifier_part` splitting the outer wall into a step & weak butt-weld**
-   - **Failure:** A nose ballast `modifier_part` box (`wall_loops = 3`) crossing the exterior surface of a `2`-wall fuselage split the outer perimeter into two butt-joined loops at the modifier boundary (`~0.15 mm` visible step + weak internal seam).
-   - **Fix:** Model density/ballast `modifier_part` volumes as an **inset internal core** (`>= 2 × wall_width`, e.g. `>= 0.88 mm` inside the outer shell, `0.0 mm³` external protrusion), remove exterior `wall_loops` overrides, and verify zero wall splits in sliced G-code.
+5. **Exterior-crossing `modifier_part` splitting the outer wall into a step & fracture line**
+   - **Failure:** A nose ballast `modifier_part` box (`wall_loops = 3`) crossing the exterior surface of a `2`-wall fuselage split the outer perimeter into two butt-joined loops (`~0.15 mm` visible step), and a `r = 9.50 mm` hub-reinforcement cylinder (`wall_loops = 5`) extending `1.95 mm` past `r_hub = 7.55 mm` severed every blade root perimeter in half—causing the printed 3-blade propeller to snap cleanly along that line.
+   - **Fix:** Model density/ballast/hub `modifier_part` volumes as a **strictly inset internal core** (`>= wall_loops` Classic perimeters + margin inside the outer shell, `0.0 mm³` external protrusion), remove `wall_loops` overrides (use `sparse_infill_density=100%` + `sparse_infill_pattern=zig-zag` only), and verify continuous unbroken outer-wall loops in sliced G-code.
 
 6. **Flat diagonal ribs fighting intended shell flex by $t^3$ (`~21×` stiffer)**
    - **Failure:** On a flat-printed `0.20 mm` wing meant to bend into a cambered airfoil, `0.55 mm` flat diagonal Warren ribs were $(0.55/0.20)^3 \approx 21\times$ stiffer than the skin and pulled the wing flat away from the batten (`~27%` effective camber).

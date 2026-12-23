@@ -15,7 +15,7 @@ Pick the geometry kernel that fits the part (details and OCCT traps in [referenc
 - **`numpy` + `manifold3d`:** twisted aero surfaces (propellers, helicoids needing sub-micron sagitta + iso-Z quad diagonals), non-linear mesh deformation (elastica-bent wings), and massive repetitive 3D boolean patterns (150+ honeycomb cutouts).
 - **`Shapely` + `earcut` + `manifold3d`:** 2D PNG/artwork → cookie cutters, mirrored stamps, and layer-quantized multi-level colour reliefs.
 
-See [examples/](examples/README.md) for side-by-side reference builds (`examples/glider-build123d/` for `build123d` and `examples/stackable-card-box/` for `manifold3d`).
+See [examples/](examples/README.md) for side-by-side reference builds (`examples/glider-build123d/` for `build123d`, `examples/launcher-propellers/` for pure `numpy` analytic aero surfaces, and `examples/stackable-card-box/` for `manifold3d`).
 
 ## Mandatory Verification Pipeline
 
